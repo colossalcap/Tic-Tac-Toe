@@ -1,3 +1,4 @@
 tictactoe
 tictactoe.exe
 *.o
+.vscode/
