@@ -177,6 +177,23 @@ static void print_board(const char board[CELLS])
 }
 
 /*
+ * Reads one line into buf, discarding whatever does not fit so that the
+ * tail of an over-long line is never mistaken for the next answer.
+ * Returns false on EOF.
+ */
+static bool read_line(char *buf, int size)
+{
+    if (!fgets(buf, size, stdin))
+        return false;
+    if (!strchr(buf, '\n')) {
+        int ch;
+        while ((ch = getchar()) != '\n' && ch != EOF)
+            ;
+    }
+    return true;
+}
+
+/*
  * Reads one line and parses an integer in [lo, hi].
  * Returns -1 on EOF so the caller can exit cleanly.
  */
@@ -186,7 +203,7 @@ static int read_int(const char *prompt, int lo, int hi)
     for (;;) {
         printf("%s", prompt);
         fflush(stdout);
-        if (!fgets(line, sizeof line, stdin))
+        if (!read_line(line, sizeof line))
             return -1;
 
         char *end;
@@ -205,7 +222,7 @@ static bool read_yes_no(const char *prompt)
     for (;;) {
         printf("%s", prompt);
         fflush(stdout);
-        if (!fgets(line, sizeof line, stdin))
+        if (!read_line(line, sizeof line))
             return false;
         char c = (char)tolower((unsigned char)line[0]);
         if (c == 'y')
